@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Result Synthesis OS — WTA-29 (2026-12-19)</title>
+<style>
+:root{
+  --bg:#000000;--surf:#0b0b0f;--elev:#121218;--hov:#1a1a22;
+  --bdr:#24242f;--bdr2:#38384a;
+  --txt:#f5f5f7;--txt2:#a1a1b5;--muted:#76768a;
+  --acc:#38bdf8;--acc-dim:rgba(56,189,248,.16);
+  --t0-bg:#3b0d17;--t0:#ff6b85;
+  --t1-bg:#332200;--t1:#ffc43d;
+  --t2-bg:#082936;--t2:#22d3ee;
+  --t3-bg:#062f26;--t3:#34d399;
+  --pos:#34d399;--neg:#ff6b85;--amb:#ffb703;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:48px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sticky{position:sticky;top:0;z-index:50;background:#050507;border-bottom:1px solid var(--bdr);padding:10px 14px}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;max-width:1380px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:.2px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.4px}
+.badge-bkc{background:var(--t1-bg);color:var(--t1);border:1px solid #664400}
+.badge-akc{background:var(--t3-bg);color:var(--t3);border:1px solid #0d5c49}
+.badge-info{background:var(--acc-dim);color:var(--acc);border:1px solid #164e63}
+.actions{display:flex;gap:6px;align-items:center}
+.btn{background:var(--elev);color:var(--txt);border:1px solid var(--bdr2);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;min-height:36px}
+.btn:hover{background:var(--hov);border-color:var(--acc)}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1380px;margin:8px auto 0;padding-top:8px;border-top:1px solid #171720}
+.pill-group{display:inline-flex;background:var(--surf);border:1px solid var(--bdr);border-radius:9px;padding:2px;gap:2px;overflow-x:auto}
+.pill{background:transparent;color:var(--txt2);border:none;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:34px}
+.pill.active{background:var(--acc-dim);color:var(--acc);box-shadow:inset 0 0 0 1px rgba(56,189,248,.45)}
+select,input[type=search]{background:var(--surf);color:var(--txt);border:1px solid var(--bdr2);border-radius:8px;padding:6px 10px;font-size:12px;min-height:36px}
+input[type=search]{min-width:170px;flex:1;max-width:260px}
+.wrap{max-width:1380px;margin:14px auto;padding:0 14px;display:flex;flex-direction:column;gap:14px}
+.layer{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;overflow:hidden}
+.layer-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--elev);border-bottom:1px solid var(--bdr);cursor:pointer;gap:10px}
+.layer-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.layer-num{background:var(--acc-dim);color:var(--acc);font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
+.help-btn{background:#181824;color:var(--txt2);border:1px solid var(--bdr2);border-radius:50%;width:24px;height:24px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.help-btn:hover{color:var(--acc);border-color:var(--acc)}
+.help-box{display:none;background:#08121c;border-bottom:1px solid #16324a;color:#bae6fd;padding:10px 16px;font-size:12.5px}
+.help-box.open{display:block}
+.layer-body{padding:14px 16px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.kpi{background:var(--elev);border:1px solid var(--bdr);border-radius:11px;padding:12px}
+.kpi-lbl{font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px}
+.kpi-val{font-size:24px;font-weight:800;margin:4px 0 2px}
+.kpi-sub{font-size:11.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--bdr);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;border-bottom:1px solid #1c1c26;text-align:right;white-space:nowrap}
+th{background:#14141e;color:var(--txt2);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px}
+td:first-child,th:first-child{text-align:left}
+tr:hover td{background:#13131d}
+.tier-P0_CRITICAL,.tier-P0{background:var(--t0-bg);color:var(--t0);padding:2px 7px;border-radius:6px;font-weight:700;font-size:11px}
+.tier-P1_WATCH,.tier-P1{background:var(--t1-bg);color:var(--t1);padding:2px 7px;border-radius:6px;font-weight:700;font-size:11px}
+.tier-P2_OPTIMIZE,.tier-P2{background:var(--t2-bg);color:var(--t2);padding:2px 7px;border-radius:6px;font-weight:700;font-size:11px}
+.tier-EXEMPLAR{background:var(--t3-bg);color:var(--t3);padding:2px 7px;border-radius:6px;font-weight:700;font-size:11px}
+.empty-state{border:1px dashed var(--bdr2);border-radius:12px;padding:22px;text-align:center;color:var(--txt2);background:#07070b}
+.empty-state strong{display:block;color:var(--txt);margin-bottom:4px;font-size:14px}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.pb-card{background:var(--elev);border:1px solid var(--bdr);border-left:4px solid var(--acc);border-radius:10px;padding:12px}
+.pb-card.P0{border-left-color:var(--t0)}.pb-card.P1{border-left-color:var(--t1)}.pb-card.P2{border-left-color:var(--t2)}
+.pb-meta{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:11px;color:var(--txt2)}
+.pb-title{font-weight:700;font-size:13px;margin-bottom:4px}
+.pb-act{font-size:12px;color:var(--txt2)}
+svg.chart{width:100%;height:auto;display:block;background:#07070c;border:1px solid #1c1c27;border-radius:10px}
+.hm-cell{cursor:pointer;transition:opacity .15s}
+.hm-cell:hover{opacity:.85}
+.footer{max-width:1380px;margin:18px auto 0;padding:0 14px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media print{
+  :root{--bg:#fff;--surf:#fff;--elev:#f4f6f9;--bdr:#ccc;--bdr2:#999;--txt:#111;--txt2:#333;--muted:#555}
+  .sticky,.help-btn,.actions{display:none!important}
+  .layer{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="sticky">
+  <div class="top-row">
+    <div class="brand">
+      <span>RESULT SYNTHESIS OS</span>
+      <span id="hdrTest" class="badge badge-info"></span>
+      <span id="hdrStage" class="badge badge-bkc"></span>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnCsv">Export CSV</button>
+      <button class="btn" onclick="window.print()">Print / PDF</button>
+      <button class="btn" id="btnReset">Reset</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="pill-group" id="cohortPills"></div>
+    <div class="pill-group" id="subjectPills"></div>
+    <div class="pill-group" id="stagePills"></div>
+    <select id="sectionSelect" aria-label="Section Filter"></select>
+    <input type="search" id="searchBox" placeholder="Search section, metric, or P0/P1...">
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- LAYER 1 -->
+  <section class="layer" id="sec-L1">
+    <div class="layer-hdr" data-toggle="body-L1">
+      <div class="layer-title"><span class="layer-num">L1</span> Executive Pulse &amp; Health Gauge (16 Metrics)</div>
+      <button class="help-btn" data-help="help-L1" title="What this means">?</button>
+    </div>
+    <div class="help-box" id="help-L1">Instant 3-second cohort pulse: Mean %, 95% Confidence Interval, Median, IQR, SD, Attendance %, and Composite Health Index (0–100). Switch Cohort, Subject, Stage, or Section above to update all 7 layers live.</div>
+    <div class="layer-body" id="body-L1">
+      <div class="grid2" style="grid-template-columns:2fr 1fr">
+        <div class="kpi-grid" id="l1Kpis"></div>
+        <div id="l1Gauge"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYER 2 -->
+  <section class="layer" id="sec-L2">
+    <div class="layer-hdr" data-toggle="body-L2">
+      <div class="layer-title"><span class="layer-num">L2</span> Section &times; Subject Heatmap &amp; Stratification (ANOVA / Kruskal-Wallis)</div>
+      <button class="help-btn" data-help="help-L2" title="What this means">?</button>
+    </div>
+    <div class="help-box" id="help-L2">Click any section cell in the heatmap to drill into that exact section &amp; subject across all layers. ANOVA F/p (&eta;&sup2;) and non-parametric Kruskal-Wallis H/p (&epsilon;&sup2;) test whether inter-section gaps are statistically significant.</div>
+    <div class="layer-body" id="body-L2">
+      <div id="l2Heatmap"></div>
+      <div id="l2Strat" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- LAYER 3 -->
+  <section class="layer" id="sec-L3">
+    <div class="layer-hdr" data-toggle="body-L3">
+      <div class="layer-title"><span class="layer-num">L3</span> Distributional Forensics — 7-Band Histogram, Quartiles &amp; Tail Risk (19 Metrics)</div>
+      <button class="help-btn" data-help="help-L3" title="What this means">?</button>
+    </div>
+    <div class="help-box" id="help-L3">Shows exact score spread across &lt;0% (negative marking bleed), &lt;25% (tail risk), 33%–50%, 50%–75%, and &ge;75% (mastery), alongside Skewness G1, Excess Kurtosis G2, Shifted Gini inequality, and P10–P90 spread.</div>
+    <div class="layer-body" id="body-L3">
+      <div class="grid2">
+        <div id="l3HistSvg"></div>
+        <div id="l3BoxSvg"></div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:12px" id="l3MetricsTbl"></div>
+    </div>
+  </section>
+
+  <!-- LAYER 4 -->
+  <section class="layer" id="sec-L4">
+    <div class="layer-hdr" data-toggle="body-L4">
+      <div class="layer-title"><span class="layer-num">L4</span> Cross-Subject PCM Synergy, Correlation Matrix &amp; Bottleneck vs Anchor</div>
+      <button class="help-btn" data-help="help-L4" title="What this means">?</button>
+    </div>
+    <div class="help-box" id="help-L4">Reveals which subject is the primary bottleneck (% of students whose lowest-% subject is PHY/CHE/MAT) vs anchor (% highest-%), Weak-Link Drag (pp), PCM Balance Index (0–1), and Pearson r / Spearman &rho; cross-subject correlations.</div>
+    <div class="layer-body" id="body-L4">
+      <div class="grid2">
+        <div id="l4CorrSvg"></div>
+        <div id="l4BtlSvg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYER 5 -->
+  <section class="layer" id="sec-L5">
+    <div class="layer-hdr" data-toggle="body-L5">
+      <div class="layer-title"><span class="layer-num">L5</span> Model-A vs VV Cohort Parity (Performance Monitor Only)</div>
+      <button class="help-btn" data-help="help-L5" title="What this means">?</button>
+    </div>
+    <div class="help-box" id="help-L5">Compares Model-A (JA0–JA5) against VV batches (ingested exclusively from Performance Monitor) using Welch's t-test and Cohen's d effect size. Automatically activates as soon as a VV result file arrives in Performance Monitor.</div>
+    <div class="layer-body" id="body-L5"></div>
+  </section>
+
+  <!-- LAYER 6 -->
+  <section class="layer" id="sec-L6">
+    <div class="layer-hdr" data-toggle="body-L6">
+      <div class="layer-title"><span class="layer-num">L6</span> BKC &rarr; AKC Paired Shift Forensics &amp; Key-Change Anomaly Detector</div>
+      <button class="help-btn" data-help="help-L6" title="What this means">?</button>
+    </div>
+    <div class="help-box" id="help-L6">Pairs students privately via salted HMAC-SHA256 to measure exact score shifts after key correction (Gained, Lost, Unchanged, Shifter Mean &Delta;, Net Cohort &Delta;, Rank Churn &rho;, and automatic +4/+5 dropped-question anomaly detection).</div>
+    <div class="layer-body" id="body-L6"></div>
+  </section>
+
+  <!-- LAYER 7 -->
+  <section class="layer" id="sec-L7">
+    <div class="layer-hdr" data-toggle="body-L7">
+      <div class="layer-title"><span class="layer-num">L7</span> Automated Pedagogical Triage Playbook (P0 / P1 / P2)</div>
+      <button class="help-btn" data-help="help-L7" title="What this means">?</button>
+    </div>
+    <div class="help-box" id="help-L7">Deterministic, action-ready classroom interventions ranked P0 (Immediate 48h) &rarr; P1 (This Week) &rarr; P2 (Optimize), live-filtered by your selected Cohort, Subject, Section, and Search query.</div>
+    <div class="layer-body" id="body-L7"></div>
+  </section>
+</div>
+
+<div class="footer">
+  <span id="ftrMeta"></span>
+  <span>Zero Student PII Verified &bull; Pure-Dark OLED Offline Dashboard &bull; Result Synthesis OS v1.0.0</span>
+</div>
+
+<script id="result-os-data" type="application/json">{"schema_version":"1.0.0","engine_version":"1.0.0","meta":{"test_label":"WTA-29","exam_date":"2026-12-19","generated_at_utc":"2026-12-20T07:40:34Z","cohorts_present":["MODEL_A"],"max_marks":{"PHY":60.0,"CHE":60.0,"MAT":60.0,"TOT":180.0},"zero_pii_verified":true},"cohorts":{"MODEL_A":{"test_key":"JR_MODEL_A_WTA-29_2026_W51","active_stage":"BKC","stages":{"BKC":{"stage_code":"BKC","source_system":"DRIVE_WTA","file_sha256":"d446b82d0a9e37d26fddc83531d133b898934da8cccb14a98b8c98289e92103b","n_students":314,"sections":["JA0","JA1","JA2","JA3","JA4","JA5"],"cohort_subjects":{"PHY":{"N_present":314,"N_enrolled":314,"attendance_pct":100.0,"max_marks":60.0,"mean":12.2,"mean_pct":20.33,"median":10.0,"median_pct":16.67,"q1":5.0,"q3":18.0,"iqr":13.0,"sd":9.11,"sd_pct":15.18,"sem":0.514,"ci95_low":11.19,"ci95_high":13.21,"ci95_low_pct":18.64,"ci95_high_pct":22.01,"min_score":-5.0,"max_score":45.0,"skewness":0.614,"excess_kurtosis":0.128,"p10":1.3,"p25":5.0,"p50":10.0,"p75":18.0,"p90":24.7,"p90_p10_spread":23.4,"cv_pct":74.66,"gini_coeff":0.2962,"negative_n":18,"negative_pct":5.73,"le_zero_n":26,"lt_10_n":139,"lt_25pct_n":193,"lt_25pct_pct":61.46,"ge_33pct_n":66,"ge_33pct_pct":21.02,"ge_50pct_n":14,"ge_50pct_pct":4.46,"ge_75pct_n":1,"ge_75pct_pct":0.32,"tail_risk_index":34.36,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":18,"0-10%":65,"10-25%":110,"25-33%":55,"33-50%":52,"50-75%":13,"75-100%":1},"health_index":50.8,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"MODEL_A_ALL PHY: High \u003c25% Tail (61.5%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":41.51,"anchor_pct":23.83,"subject_share_of_total_pct":29.32,"weak_link_drag_score":5.91,"pcm_balance_index":0.8006},"CHE":{"N_present":314,"N_enrolled":314,"attendance_pct":100.0,"max_marks":60.0,"mean":14.68,"mean_pct":24.46,"median":14.0,"median_pct":23.33,"q1":8.0,"q3":20.0,"iqr":12.0,"sd":9.12,"sd_pct":15.21,"sem":0.515,"ci95_low":13.66,"ci95_high":15.69,"ci95_low_pct":22.77,"ci95_high_pct":26.15,"min_score":-4.0,"max_score":44.0,"skewness":0.468,"excess_kurtosis":-0.047,"p10":4.0,"p25":8.0,"p50":14.0,"p75":20.0,"p90":27.0,"p90_p10_spread":23.0,"cv_pct":62.17,"gini_coeff":0.2749,"negative_n":7,"negative_pct":2.23,"le_zero_n":13,"lt_10_n":102,"lt_25pct_n":162,"lt_25pct_pct":51.59,"ge_33pct_n":91,"ge_33pct_pct":28.98,"ge_50pct_n":21,"ge_50pct_pct":6.69,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":27.48,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":7,"0-10%":44,"10-25%":111,"25-33%":61,"33-50%":70,"50-75%":21,"75-100%":0},"health_index":54.8,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"MODEL_A_ALL CHE: High \u003c25% Tail (51.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":30.36,"anchor_pct":39.12,"subject_share_of_total_pct":35.28,"weak_link_drag_score":4.06,"pcm_balance_index":0.8006},"MAT":{"N_present":314,"N_enrolled":314,"attendance_pct":100.0,"max_marks":60.0,"mean":14.73,"mean_pct":24.54,"median":13.0,"median_pct":21.67,"q1":8.0,"q3":20.0,"iqr":12.0,"sd":9.08,"sd_pct":15.13,"sem":0.512,"ci95_low":13.72,"ci95_high":15.73,"ci95_low_pct":22.86,"ci95_high_pct":26.22,"min_score":-3.0,"max_score":56.0,"skewness":0.898,"excess_kurtosis":1.42,"p10":5.0,"p25":8.0,"p50":13.0,"p75":20.0,"p90":27.0,"p90_p10_spread":22.0,"cv_pct":61.63,"gini_coeff":0.2807,"negative_n":3,"negative_pct":0.96,"le_zero_n":10,"lt_10_n":92,"lt_25pct_n":172,"lt_25pct_pct":54.78,"ge_33pct_n":86,"ge_33pct_pct":27.39,"ge_50pct_n":19,"ge_50pct_pct":6.05,"ge_75pct_n":2,"ge_75pct_pct":0.64,"tail_risk_index":28.54,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":3,"0-10%":41,"10-25%":128,"25-33%":56,"33-50%":67,"50-75%":17,"75-100%":2},"health_index":54.5,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"MODEL_A_ALL MAT: High \u003c25% Tail (54.8%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":28.13,"anchor_pct":37.05,"subject_share_of_total_pct":35.4,"weak_link_drag_score":3.52,"pcm_balance_index":0.8006},"TOT":{"N_present":314,"N_enrolled":314,"attendance_pct":100.0,"max_marks":180.0,"mean":41.6,"mean_pct":23.11,"median":39.5,"median_pct":21.94,"q1":29.0,"q3":52.75,"iqr":23.75,"sd":18.21,"sd_pct":10.12,"sem":1.028,"ci95_low":39.58,"ci95_high":43.62,"ci95_low_pct":21.99,"ci95_high_pct":24.23,"min_score":-1.0,"max_score":104.0,"skewness":0.465,"excess_kurtosis":0.093,"p10":18.0,"p25":29.0,"p50":39.5,"p75":52.75,"p90":67.0,"p90_p10_spread":49.0,"cv_pct":43.78,"gini_coeff":0.2395,"negative_n":1,"negative_pct":0.32,"le_zero_n":1,"lt_10_n":5,"lt_25pct_n":190,"lt_25pct_pct":60.51,"ge_33pct_n":52,"ge_33pct_pct":16.56,"ge_50pct_n":4,"ge_50pct_pct":1.27,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":30.41,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":1,"0-10%":26,"10-25%":163,"25-33%":72,"33-50%":48,"50-75%":4,"75-100%":0},"health_index":53.3,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"MODEL_A_ALL TOT: High \u003c25% Tail (60.5%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":null,"anchor_pct":null,"subject_share_of_total_pct":null,"weak_link_drag_score":null,"pcm_balance_index":0.8006}},"section_subjects":{"JA0":{"PHY":{"N_present":64,"N_enrolled":64,"attendance_pct":100.0,"max_marks":60.0,"mean":14.38,"mean_pct":23.96,"median":15.0,"median_pct":25.0,"q1":7.0,"q3":20.0,"iqr":13.0,"sd":9.96,"sd_pct":16.6,"sem":1.245,"ci95_low":11.89,"ci95_high":16.86,"ci95_low_pct":19.81,"ci95_high_pct":28.1,"min_score":-5.0,"max_score":45.0,"skewness":0.58,"excess_kurtosis":0.347,"p10":3.3,"p25":7.0,"p50":15.0,"p75":20.0,"p90":27.7,"p90_p10_spread":24.4,"cv_pct":69.27,"gini_coeff":0.284,"negative_n":3,"negative_pct":4.69,"le_zero_n":4,"lt_10_n":25,"lt_25pct_n":31,"lt_25pct_pct":48.44,"ge_33pct_n":17,"ge_33pct_pct":26.56,"ge_50pct_n":5,"ge_50pct_pct":7.81,"ge_75pct_n":1,"ge_75pct_pct":1.56,"tail_risk_index":27.03,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":3,"0-10%":7,"10-25%":21,"25-33%":16,"33-50%":12,"50-75%":4,"75-100%":1},"health_index":54.7,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA0 PHY: High \u003c25% Tail (48.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":42.97,"anchor_pct":23.44,"subject_share_of_total_pct":30.37,"weak_link_drag_score":5.84,"pcm_balance_index":0.8004,"section_rank":2,"gap_to_top_marks":3.04,"gap_to_top_pct":5.08},"CHE":{"N_present":64,"N_enrolled":64,"attendance_pct":100.0,"max_marks":60.0,"mean":16.81,"mean_pct":28.02,"median":16.0,"median_pct":26.67,"q1":11.0,"q3":23.0,"iqr":12.0,"sd":8.23,"sd_pct":13.72,"sem":1.029,"ci95_low":14.76,"ci95_high":18.87,"ci95_low_pct":24.59,"ci95_high_pct":31.45,"min_score":0.0,"max_score":43.0,"skewness":0.359,"excess_kurtosis":0.631,"p10":8.0,"p25":11.0,"p50":16.0,"p75":23.0,"p90":27.0,"p90_p10_spread":19.0,"cv_pct":48.97,"gini_coeff":0.2707,"negative_n":0,"negative_pct":0.0,"le_zero_n":1,"lt_10_n":10,"lt_25pct_n":26,"lt_25pct_pct":40.62,"ge_33pct_n":23,"ge_33pct_pct":35.94,"ge_50pct_n":3,"ge_50pct_pct":4.69,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":20.78,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":6,"10-25%":20,"25-33%":15,"33-50%":20,"50-75%":3,"75-100%":0},"health_index":58.4,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA0 CHE: High \u003c25% Tail (40.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":28.12,"anchor_pct":41.41,"subject_share_of_total_pct":35.52,"weak_link_drag_score":3.82,"pcm_balance_index":0.8004,"section_rank":2,"gap_to_top_marks":0.24,"gap_to_top_pct":0.4},"MAT":{"N_present":64,"N_enrolled":64,"attendance_pct":100.0,"max_marks":60.0,"mean":16.14,"mean_pct":26.9,"median":16.5,"median_pct":27.5,"q1":11.0,"q3":22.0,"iqr":11.0,"sd":7.98,"sd_pct":13.29,"sem":0.997,"ci95_low":14.15,"ci95_high":18.13,"ci95_low_pct":23.58,"ci95_high_pct":30.22,"min_score":-3.0,"max_score":31.0,"skewness":-0.166,"excess_kurtosis":-0.577,"p10":6.0,"p25":11.0,"p50":16.5,"p75":22.0,"p90":26.7,"p90_p10_spread":20.7,"cv_pct":49.42,"gini_coeff":0.2361,"negative_n":1,"negative_pct":1.56,"le_zero_n":1,"lt_10_n":13,"lt_25pct_n":26,"lt_25pct_pct":40.62,"ge_33pct_n":22,"ge_33pct_pct":34.38,"ge_50pct_n":3,"ge_50pct_pct":4.69,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":21.09,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":1,"0-10%":5,"10-25%":20,"25-33%":16,"33-50%":19,"50-75%":3,"75-100%":0},"health_index":57.8,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA0 MAT: High \u003c25% Tail (40.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":28.91,"anchor_pct":35.16,"subject_share_of_total_pct":34.1,"weak_link_drag_score":3.88,"pcm_balance_index":0.8004,"section_rank":3,"gap_to_top_marks":1.7,"gap_to_top_pct":2.83},"TOT":{"N_present":64,"N_enrolled":64,"attendance_pct":100.0,"max_marks":180.0,"mean":47.33,"mean_pct":26.29,"median":45.5,"median_pct":25.28,"q1":35.75,"q3":56.5,"iqr":20.75,"sd":17.3,"sd_pct":9.61,"sem":2.162,"ci95_low":43.01,"ci95_high":51.65,"ci95_low_pct":23.89,"ci95_high_pct":28.69,"min_score":18.0,"max_score":104.0,"skewness":0.802,"excess_kurtosis":0.972,"p10":28.0,"p25":35.75,"p50":45.5,"p75":56.5,"p90":70.4,"p90_p10_spread":42.4,"cv_pct":36.55,"gini_coeff":0.1998,"negative_n":0,"negative_pct":0.0,"le_zero_n":0,"lt_10_n":0,"lt_25pct_n":31,"lt_25pct_pct":48.44,"ge_33pct_n":14,"ge_33pct_pct":21.88,"ge_50pct_n":2,"ge_50pct_pct":3.12,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":24.22,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":0,"10-25%":31,"25-33%":19,"33-50%":12,"50-75%":2,"75-100%":0},"health_index":56.6,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA0 TOT: High \u003c25% Tail (48.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":null,"anchor_pct":null,"subject_share_of_total_pct":null,"weak_link_drag_score":null,"pcm_balance_index":0.8004,"section_rank":3,"gap_to_top_marks":3.18,"gap_to_top_pct":1.77}},"JA1":{"PHY":{"N_present":57,"N_enrolled":57,"attendance_pct":100.0,"max_marks":60.0,"mean":17.42,"mean_pct":29.04,"median":19.0,"median_pct":31.67,"q1":12.0,"q3":23.0,"iqr":11.0,"sd":8.38,"sd_pct":13.97,"sem":1.11,"ci95_low":15.2,"ci95_high":19.64,"ci95_low_pct":25.33,"ci95_high_pct":32.74,"min_score":3.0,"max_score":35.0,"skewness":0.029,"excess_kurtosis":-0.625,"p10":4.6,"p25":12.0,"p50":19.0,"p75":23.0,"p90":27.4,"p90_p10_spread":22.8,"cv_pct":48.1,"gini_coeff":0.2714,"negative_n":0,"negative_pct":0.0,"le_zero_n":0,"lt_10_n":12,"lt_25pct_n":19,"lt_25pct_pct":33.33,"ge_33pct_n":23,"ge_33pct_pct":40.35,"ge_50pct_n":5,"ge_50pct_pct":8.77,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":16.67,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":7,"10-25%":12,"25-33%":15,"33-50%":18,"50-75%":5,"75-100%":0},"health_index":60.0,"triage_tier":"P2_OPTIMIZE","playbook_triggers":[{"priority":"P2","code":"RANK_BOOSTER_STREAK","title":"JA1 PHY: Healthy Cohort (Health 60.0)","action":"Maintain tempo; push 50-75% band into \u003e=75% mastery via timed multi-concept JEE Advanced sets."}],"bottleneck_pct":24.56,"anchor_pct":39.47,"subject_share_of_total_pct":34.49,"weak_link_drag_score":3.89,"pcm_balance_index":0.7965,"section_rank":1,"gap_to_top_marks":0.0,"gap_to_top_pct":0.0},"CHE":{"N_present":57,"N_enrolled":57,"attendance_pct":100.0,"max_marks":60.0,"mean":16.79,"mean_pct":27.98,"median":17.0,"median_pct":28.33,"q1":9.0,"q3":21.0,"iqr":12.0,"sd":8.96,"sd_pct":14.94,"sem":1.187,"ci95_low":14.41,"ci95_high":19.17,"ci95_low_pct":24.02,"ci95_high_pct":31.95,"min_score":1.0,"max_score":36.0,"skewness":0.254,"excess_kurtosis":-0.542,"p10":5.6,"p25":9.0,"p50":17.0,"p75":21.0,"p90":28.8,"p90_p10_spread":23.2,"cv_pct":53.38,"gini_coeff":0.2995,"negative_n":0,"negative_pct":0.0,"le_zero_n":0,"lt_10_n":16,"lt_25pct_n":22,"lt_25pct_pct":38.6,"ge_33pct_n":25,"ge_33pct_pct":43.86,"ge_50pct_n":6,"ge_50pct_pct":10.53,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":19.3,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":6,"10-25%":16,"25-33%":10,"33-50%":19,"50-75%":6,"75-100%":0},"health_index":58.7,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA1 CHE: High \u003c25% Tail (38.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":38.6,"anchor_pct":37.72,"subject_share_of_total_pct":33.24,"weak_link_drag_score":5.32,"pcm_balance_index":0.7965,"section_rank":3,"gap_to_top_marks":0.26,"gap_to_top_pct":0.44},"MAT":{"N_present":57,"N_enrolled":57,"attendance_pct":100.0,"max_marks":60.0,"mean":16.3,"mean_pct":27.16,"median":15.0,"median_pct":25.0,"q1":10.0,"q3":22.0,"iqr":12.0,"sd":9.23,"sd_pct":15.39,"sem":1.223,"ci95_low":13.85,"ci95_high":18.75,"ci95_low_pct":23.08,"ci95_high_pct":31.25,"min_score":0.0,"max_score":38.0,"skewness":0.385,"excess_kurtosis":-0.514,"p10":5.0,"p25":10.0,"p50":15.0,"p75":22.0,"p90":28.0,"p90_p10_spread":23.0,"cv_pct":56.65,"gini_coeff":0.3193,"negative_n":0,"negative_pct":0.0,"le_zero_n":1,"lt_10_n":14,"lt_25pct_n":27,"lt_25pct_pct":47.37,"ge_33pct_n":22,"ge_33pct_pct":38.6,"ge_50pct_n":5,"ge_50pct_pct":8.77,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":24.21,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":8,"10-25%":19,"25-33%":8,"33-50%":17,"50-75%":5,"75-100%":0},"health_index":56.9,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA1 MAT: High \u003c25% Tail (47.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":36.84,"anchor_pct":22.81,"subject_share_of_total_pct":32.27,"weak_link_drag_score":4.58,"pcm_balance_index":0.7965,"section_rank":2,"gap_to_top_marks":1.54,"gap_to_top_pct":2.57},"TOT":{"N_present":57,"N_enrolled":57,"attendance_pct":100.0,"max_marks":180.0,"mean":50.51,"mean_pct":28.06,"median":49.0,"median_pct":27.22,"q1":36.0,"q3":59.0,"iqr":23.0,"sd":16.77,"sd_pct":9.32,"sem":2.221,"ci95_low":46.06,"ci95_high":54.96,"ci95_low_pct":25.59,"ci95_high_pct":30.53,"min_score":16.0,"max_score":91.0,"skewness":0.554,"excess_kurtosis":-0.365,"p10":33.0,"p25":36.0,"p50":49.0,"p75":59.0,"p90":77.0,"p90_p10_spread":44.0,"cv_pct":33.21,"gini_coeff":0.1844,"negative_n":0,"negative_pct":0.0,"le_zero_n":0,"lt_10_n":0,"lt_25pct_n":24,"lt_25pct_pct":42.11,"ge_33pct_n":14,"ge_33pct_pct":24.56,"ge_50pct_n":1,"ge_50pct_pct":1.75,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":21.05,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":1,"10-25%":23,"25-33%":19,"33-50%":13,"50-75%":1,"75-100%":0},"health_index":58.3,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA1 TOT: High \u003c25% Tail (42.1%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":null,"anchor_pct":null,"subject_share_of_total_pct":null,"weak_link_drag_score":null,"pcm_balance_index":0.7965,"section_rank":1,"gap_to_top_marks":0.0,"gap_to_top_pct":0.0}},"JA2":{"PHY":{"N_present":56,"N_enrolled":56,"attendance_pct":100.0,"max_marks":60.0,"mean":13.48,"mean_pct":22.47,"median":11.0,"median_pct":18.33,"q1":9.0,"q3":17.25,"iqr":8.25,"sd":8.46,"sd_pct":14.1,"sem":1.13,"ci95_low":11.22,"ci95_high":15.75,"ci95_low_pct":18.69,"ci95_high_pct":26.25,"min_score":-3.0,"max_score":40.0,"skewness":0.954,"excess_kurtosis":1.427,"p10":5.5,"p25":9.0,"p50":11.0,"p75":17.25,"p90":25.0,"p90_p10_spread":19.5,"cv_pct":62.75,"gini_coeff":0.2718,"negative_n":2,"negative_pct":3.57,"le_zero_n":3,"lt_10_n":18,"lt_25pct_n":37,"lt_25pct_pct":66.07,"ge_33pct_n":12,"ge_33pct_pct":21.43,"ge_50pct_n":2,"ge_50pct_pct":3.57,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":35.36,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":2,"0-10%":4,"10-25%":31,"25-33%":7,"33-50%":10,"50-75%":2,"75-100%":0},"health_index":51.1,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P1","code":"BOTTLENECK_REMEDIATION","title":"JA2 PHY: Primary Bottleneck (42.0% students lowest)","action":"Schedule focused 45-min PHY conceptual clinic targeting foundational traps before next WTA."},{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA2 PHY: High \u003c25% Tail (66.1%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":41.96,"anchor_pct":16.96,"subject_share_of_total_pct":27.87,"weak_link_drag_score":7.2,"pcm_balance_index":0.7752,"section_rank":3,"gap_to_top_marks":3.94,"gap_to_top_pct":6.57},"CHE":{"N_present":56,"N_enrolled":56,"attendance_pct":100.0,"max_marks":60.0,"mean":17.05,"mean_pct":28.42,"median":16.0,"median_pct":26.67,"q1":8.75,"q3":25.0,"iqr":16.25,"sd":9.03,"sd_pct":15.05,"sem":1.206,"ci95_low":14.64,"ci95_high":19.47,"ci95_low_pct":24.39,"ci95_high_pct":32.45,"min_score":3.0,"max_score":36.0,"skewness":0.375,"excess_kurtosis":-0.848,"p10":6.0,"p25":8.75,"p50":16.0,"p75":25.0,"p90":30.0,"p90_p10_spread":24.0,"cv_pct":52.94,"gini_coeff":0.2979,"negative_n":0,"negative_pct":0.0,"le_zero_n":0,"lt_10_n":16,"lt_25pct_n":22,"lt_25pct_pct":39.29,"ge_33pct_n":19,"ge_33pct_pct":33.93,"ge_50pct_n":7,"ge_50pct_pct":12.5,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":19.64,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":4,"10-25%":18,"25-33%":15,"33-50%":12,"50-75%":7,"75-100%":0},"health_index":58.5,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA2 CHE: High \u003c25% Tail (39.3%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":25.0,"anchor_pct":41.07,"subject_share_of_total_pct":35.25,"weak_link_drag_score":4.18,"pcm_balance_index":0.7752,"section_rank":1,"gap_to_top_marks":0.0,"gap_to_top_pct":0.0},"MAT":{"N_present":56,"N_enrolled":56,"attendance_pct":100.0,"max_marks":60.0,"mean":17.84,"mean_pct":29.73,"median":16.0,"median_pct":26.67,"q1":10.0,"q3":22.0,"iqr":12.0,"sd":11.57,"sd_pct":19.28,"sem":1.546,"ci95_low":14.74,"ci95_high":20.94,"ci95_low_pct":24.57,"ci95_high_pct":34.9,"min_score":0.0,"max_score":56.0,"skewness":1.066,"excess_kurtosis":1.626,"p10":6.0,"p25":10.0,"p50":16.0,"p75":22.0,"p90":31.5,"p90_p10_spread":25.5,"cv_pct":64.86,"gini_coeff":0.3459,"negative_n":0,"negative_pct":0.0,"le_zero_n":3,"lt_10_n":13,"lt_25pct_n":24,"lt_25pct_pct":42.86,"ge_33pct_n":21,"ge_33pct_pct":37.5,"ge_50pct_n":6,"ge_50pct_pct":10.71,"ge_75pct_n":2,"ge_75pct_pct":3.57,"tail_risk_index":23.04,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":6,"10-25%":18,"25-33%":11,"33-50%":15,"50-75%":4,"75-100%":2},"health_index":58.1,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA2 MAT: High \u003c25% Tail (42.9%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":33.04,"anchor_pct":41.96,"subject_share_of_total_pct":36.88,"weak_link_drag_score":3.78,"pcm_balance_index":0.7752,"section_rank":1,"gap_to_top_marks":0.0,"gap_to_top_pct":0.0},"TOT":{"N_present":56,"N_enrolled":56,"attendance_pct":100.0,"max_marks":180.0,"mean":48.38,"mean_pct":26.88,"median":47.0,"median_pct":26.11,"q1":35.0,"q3":61.0,"iqr":26.0,"sd":17.86,"sd_pct":9.92,"sem":2.387,"ci95_low":43.59,"ci95_high":53.16,"ci95_low_pct":24.22,"ci95_high_pct":29.53,"min_score":12.0,"max_score":91.0,"skewness":0.333,"excess_kurtosis":-0.436,"p10":28.0,"p25":35.0,"p50":47.0,"p75":61.0,"p90":73.5,"p90_p10_spread":45.5,"cv_pct":36.93,"gini_coeff":0.2078,"negative_n":0,"negative_pct":0.0,"le_zero_n":0,"lt_10_n":0,"lt_25pct_n":26,"lt_25pct_pct":46.43,"ge_33pct_n":16,"ge_33pct_pct":28.57,"ge_50pct_n":1,"ge_50pct_pct":1.79,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":23.21,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":1,"10-25%":25,"25-33%":14,"33-50%":15,"50-75%":1,"75-100%":0},"health_index":56.8,"triage_tier":"P1_WATCH","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA2 TOT: High \u003c25% Tail (46.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":null,"anchor_pct":null,"subject_share_of_total_pct":null,"weak_link_drag_score":null,"pcm_balance_index":0.7752,"section_rank":2,"gap_to_top_marks":2.13,"gap_to_top_pct":1.18}},"JA3":{"PHY":{"N_present":56,"N_enrolled":56,"attendance_pct":100.0,"max_marks":60.0,"mean":11.29,"mean_pct":18.81,"median":10.0,"median_pct":16.67,"q1":5.0,"q3":17.0,"iqr":12.0,"sd":7.79,"sd_pct":12.99,"sem":1.041,"ci95_low":9.2,"ci95_high":13.37,"ci95_low_pct":15.33,"ci95_high_pct":22.29,"min_score":-2.0,"max_score":34.0,"skewness":0.446,"excess_kurtosis":-0.067,"p10":3.0,"p25":5.0,"p50":10.0,"p75":17.0,"p90":22.0,"p90_p10_spread":19.0,"cv_pct":69.04,"gini_coeff":0.3278,"negative_n":3,"negative_pct":5.36,"le_zero_n":5,"lt_10_n":25,"lt_25pct_n":36,"lt_25pct_pct":64.29,"ge_33pct_n":10,"ge_33pct_pct":17.86,"ge_50pct_n":1,"ge_50pct_pct":1.79,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":35.89,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":3,"0-10%":12,"10-25%":21,"25-33%":10,"33-50%":9,"50-75%":1,"75-100%":0},"health_index":50.0,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA3 PHY: High \u003c25% Tail (64.3%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":38.99,"anchor_pct":19.35,"subject_share_of_total_pct":30.49,"weak_link_drag_score":4.64,"pcm_balance_index":0.8198,"section_rank":4,"gap_to_top_marks":6.13,"gap_to_top_pct":10.23},"CHE":{"N_present":56,"N_enrolled":56,"attendance_pct":100.0,"max_marks":60.0,"mean":13.25,"mean_pct":22.08,"median":13.0,"median_pct":21.67,"q1":7.75,"q3":18.0,"iqr":10.25,"sd":8.71,"sd_pct":14.51,"sem":1.164,"ci95_low":10.92,"ci95_high":15.58,"ci95_low_pct":18.2,"ci95_high_pct":25.97,"min_score":-4.0,"max_score":41.0,"skewness":0.598,"excess_kurtosis":0.925,"p10":3.5,"p25":7.75,"p50":13.0,"p75":18.0,"p90":24.0,"p90_p10_spread":20.5,"cv_pct":65.72,"gini_coeff":0.2763,"negative_n":3,"negative_pct":5.36,"le_zero_n":4,"lt_10_n":19,"lt_25pct_n":36,"lt_25pct_pct":64.29,"ge_33pct_n":12,"ge_33pct_pct":21.43,"ge_50pct_n":2,"ge_50pct_pct":3.57,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":35.36,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":3,"0-10%":7,"10-25%":26,"25-33%":8,"33-50%":10,"50-75%":2,"75-100%":0},"health_index":51.6,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA3 CHE: High \u003c25% Tail (64.3%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":28.27,"anchor_pct":41.67,"subject_share_of_total_pct":35.79,"weak_link_drag_score":3.39,"pcm_balance_index":0.8198,"section_rank":4,"gap_to_top_marks":3.8,"gap_to_top_pct":6.34},"MAT":{"N_present":56,"N_enrolled":56,"attendance_pct":100.0,"max_marks":60.0,"mean":12.48,"mean_pct":20.8,"median":12.0,"median_pct":20.0,"q1":6.75,"q3":15.25,"iqr":8.5,"sd":7.77,"sd_pct":12.95,"sem":1.038,"ci95_low":10.4,"ci95_high":14.56,"ci95_low_pct":17.34,"ci95_high_pct":24.27,"min_score":-2.0,"max_score":39.0,"skewness":1.203,"excess_kurtosis":2.585,"p10":4.0,"p25":6.75,"p50":12.0,"p75":15.25,"p90":21.5,"p90_p10_spread":17.5,"cv_pct":62.23,"gini_coeff":0.2829,"negative_n":1,"negative_pct":1.79,"le_zero_n":1,"lt_10_n":20,"lt_25pct_n":37,"lt_25pct_pct":66.07,"ge_33pct_n":9,"ge_33pct_pct":16.07,"ge_50pct_n":2,"ge_50pct_pct":3.57,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":33.93,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":1,"0-10%":8,"10-25%":28,"25-33%":10,"33-50%":7,"50-75%":2,"75-100%":0},"health_index":51.5,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA3 MAT: High \u003c25% Tail (66.1%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":32.74,"anchor_pct":38.99,"subject_share_of_total_pct":33.72,"weak_link_drag_score":4.12,"pcm_balance_index":0.8198,"section_rank":5,"gap_to_top_marks":5.36,"gap_to_top_pct":8.93},"TOT":{"N_present":56,"N_enrolled":56,"attendance_pct":100.0,"max_marks":180.0,"mean":37.02,"mean_pct":20.57,"median":36.0,"median_pct":20.0,"q1":26.0,"q3":46.5,"iqr":20.5,"sd":15.24,"sd_pct":8.46,"sem":2.036,"ci95_low":32.94,"ci95_high":41.1,"ci95_low_pct":18.3,"ci95_high_pct":22.83,"min_score":5.0,"max_score":72.0,"skewness":0.181,"excess_kurtosis":-0.495,"p10":17.5,"p25":26.0,"p50":36.0,"p75":46.5,"p90":57.5,"p90_p10_spread":40.0,"cv_pct":41.16,"gini_coeff":0.2323,"negative_n":0,"negative_pct":0.0,"le_zero_n":0,"lt_10_n":1,"lt_25pct_n":38,"lt_25pct_pct":67.86,"ge_33pct_n":5,"ge_33pct_pct":8.93,"ge_50pct_n":0,"ge_50pct_pct":0.0,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":33.93,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":6,"10-25%":32,"25-33%":13,"33-50%":5,"50-75%":0,"75-100%":0},"health_index":51.4,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA3 TOT: High \u003c25% Tail (67.9%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":null,"anchor_pct":null,"subject_share_of_total_pct":null,"weak_link_drag_score":null,"pcm_balance_index":0.8198,"section_rank":4,"gap_to_top_marks":13.49,"gap_to_top_pct":7.49}},"JA4":{"PHY":{"N_present":46,"N_enrolled":46,"attendance_pct":100.0,"max_marks":60.0,"mean":6.09,"mean_pct":10.14,"median":4.0,"median_pct":6.67,"q1":2.0,"q3":9.75,"iqr":7.75,"sd":7.14,"sd_pct":11.9,"sem":1.053,"ci95_low":3.97,"ci95_high":8.21,"ci95_low_pct":6.61,"ci95_high_pct":13.68,"min_score":-3.0,"max_score":32.0,"skewness":1.624,"excess_kurtosis":3.322,"p10":-1.0,"p25":2.0,"p50":4.0,"p75":9.75,"p90":14.5,"p90_p10_spread":15.5,"cv_pct":117.29,"gini_coeff":0.3997,"negative_n":6,"negative_pct":13.04,"le_zero_n":8,"lt_10_n":34,"lt_25pct_n":41,"lt_25pct_pct":89.13,"ge_33pct_n":2,"ge_33pct_pct":4.35,"ge_50pct_n":1,"ge_50pct_pct":2.17,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":52.39,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":6,"0-10%":22,"10-25%":13,"25-33%":3,"33-50%":1,"50-75%":1,"75-100%":0},"health_index":41.0,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"NEGATIVE_BLEED_DRILL","title":"JA4 PHY: Negative-Marking Bleed (13.0%)","action":"Run 15-min attempt-selection \u0026 option-elimination drill; enforce zero blind guessing on low-confidence items."},{"priority":"P0","code":"BOTTLENECK_REMEDIATION","title":"JA4 PHY: Primary Bottleneck (66.3% students lowest)","action":"Schedule focused 45-min PHY conceptual clinic targeting foundational traps before next WTA."},{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA4 PHY: High \u003c25% Tail (89.1%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":66.3,"anchor_pct":14.13,"subject_share_of_total_pct":19.35,"weak_link_drag_score":8.51,"pcm_balance_index":0.8087,"section_rank":6,"gap_to_top_marks":11.33,"gap_to_top_pct":18.9},"CHE":{"N_present":46,"N_enrolled":46,"attendance_pct":100.0,"max_marks":60.0,"mean":12.59,"mean_pct":20.98,"median":11.0,"median_pct":18.33,"q1":7.25,"q3":16.75,"iqr":9.5,"sd":9.44,"sd_pct":15.73,"sem":1.392,"ci95_low":9.78,"ci95_high":15.39,"ci95_low_pct":16.31,"ci95_high_pct":25.65,"min_score":-3.0,"max_score":44.0,"skewness":1.123,"excess_kurtosis":1.997,"p10":2.5,"p25":7.25,"p50":11.0,"p75":16.75,"p90":24.0,"p90_p10_spread":21.5,"cv_pct":74.99,"gini_coeff":0.3189,"negative_n":2,"negative_pct":4.35,"le_zero_n":4,"lt_10_n":18,"lt_25pct_n":31,"lt_25pct_pct":67.39,"ge_33pct_n":7,"ge_33pct_pct":15.22,"ge_50pct_n":3,"ge_50pct_pct":6.52,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":37.17,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":2,"0-10%":7,"10-25%":22,"25-33%":8,"33-50%":4,"50-75%":3,"75-100%":0},"health_index":50.4,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA4 CHE: High \u003c25% Tail (67.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":27.17,"anchor_pct":41.3,"subject_share_of_total_pct":40.01,"weak_link_drag_score":2.85,"pcm_balance_index":0.8087,"section_rank":5,"gap_to_top_marks":4.46,"gap_to_top_pct":7.44},"MAT":{"N_present":46,"N_enrolled":46,"attendance_pct":100.0,"max_marks":60.0,"mean":12.78,"mean_pct":21.3,"median":10.0,"median_pct":16.67,"q1":8.25,"q3":14.75,"iqr":6.5,"sd":8.06,"sd_pct":13.43,"sem":1.188,"ci95_low":10.39,"ci95_high":15.17,"ci95_low_pct":17.32,"ci95_high_pct":25.29,"min_score":-1.0,"max_score":37.0,"skewness":1.177,"excess_kurtosis":1.451,"p10":5.0,"p25":8.25,"p50":10.0,"p75":14.75,"p90":26.0,"p90_p10_spread":21.0,"cv_pct":63.02,"gini_coeff":0.3017,"negative_n":1,"negative_pct":2.17,"le_zero_n":2,"lt_10_n":15,"lt_25pct_n":34,"lt_25pct_pct":73.91,"ge_33pct_n":7,"ge_33pct_pct":15.22,"ge_50pct_n":3,"ge_50pct_pct":6.52,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":38.7,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":1,"0-10%":5,"10-25%":28,"25-33%":5,"33-50%":4,"50-75%":3,"75-100%":0},"health_index":50.1,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA4 MAT: High \u003c25% Tail (73.9%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":6.52,"anchor_pct":44.57,"subject_share_of_total_pct":40.64,"weak_link_drag_score":1.57,"pcm_balance_index":0.8087,"section_rank":4,"gap_to_top_marks":5.06,"gap_to_top_pct":8.43},"TOT":{"N_present":46,"N_enrolled":46,"attendance_pct":100.0,"max_marks":180.0,"mean":31.46,"mean_pct":17.48,"median":31.0,"median_pct":17.22,"q1":20.25,"q3":41.75,"iqr":21.5,"sd":16.39,"sd_pct":9.11,"sem":2.417,"ci95_low":26.59,"ci95_high":36.32,"ci95_low_pct":14.77,"ci95_high_pct":20.18,"min_score":-1.0,"max_score":69.0,"skewness":0.301,"excess_kurtosis":-0.458,"p10":15.0,"p25":20.25,"p50":31.0,"p75":41.75,"p90":54.0,"p90_p10_spread":39.0,"cv_pct":52.11,"gini_coeff":0.2828,"negative_n":1,"negative_pct":2.17,"le_zero_n":1,"lt_10_n":4,"lt_25pct_n":37,"lt_25pct_pct":80.43,"ge_33pct_n":3,"ge_33pct_pct":6.52,"ge_50pct_n":0,"ge_50pct_pct":0.0,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":41.3,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":1,"0-10%":8,"10-25%":28,"25-33%":6,"33-50%":3,"50-75%":0,"75-100%":0},"health_index":47.6,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA4 TOT: High \u003c25% Tail (80.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":null,"anchor_pct":null,"subject_share_of_total_pct":null,"weak_link_drag_score":null,"pcm_balance_index":0.8087,"section_rank":5,"gap_to_top_marks":19.05,"gap_to_top_pct":10.58}},"JA5":{"PHY":{"N_present":35,"N_enrolled":35,"attendance_pct":100.0,"max_marks":60.0,"mean":7.14,"mean_pct":11.9,"median":6.0,"median_pct":10.0,"q1":3.5,"q3":10.5,"iqr":7.0,"sd":6.86,"sd_pct":11.43,"sem":1.159,"ci95_low":4.79,"ci95_high":9.5,"ci95_low_pct":7.98,"ci95_high_pct":15.83,"min_score":-4.0,"max_score":22.0,"skewness":0.498,"excess_kurtosis":-0.227,"p10":-0.6,"p25":3.5,"p50":6.0,"p75":10.5,"p90":17.0,"p90_p10_spread":17.6,"cv_pct":95.99,"gini_coeff":0.3396,"negative_n":4,"negative_pct":11.43,"le_zero_n":6,"lt_10_n":25,"lt_25pct_n":29,"lt_25pct_pct":82.86,"ge_33pct_n":2,"ge_33pct_pct":5.71,"ge_50pct_n":0,"ge_50pct_pct":0.0,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":48.86,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":4,"0-10%":13,"10-25%":12,"25-33%":4,"33-50%":2,"50-75%":0,"75-100%":0},"health_index":42.8,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA5 PHY: High \u003c25% Tail (82.9%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":37.14,"anchor_pct":30.0,"subject_share_of_total_pct":27.03,"weak_link_drag_score":5.86,"pcm_balance_index":0.8071,"section_rank":5,"gap_to_top_marks":10.28,"gap_to_top_pct":17.14},"CHE":{"N_present":35,"N_enrolled":35,"attendance_pct":100.0,"max_marks":60.0,"mean":8.54,"mean_pct":14.24,"median":6.0,"median_pct":10.0,"q1":3.0,"q3":15.5,"iqr":12.5,"sd":7.92,"sd_pct":13.2,"sem":1.339,"ci95_low":5.82,"ci95_high":11.26,"ci95_low_pct":9.7,"ci95_high_pct":18.77,"min_score":-3.0,"max_score":27.0,"skewness":0.827,"excess_kurtosis":-0.408,"p10":0.8,"p25":3.0,"p50":6.0,"p75":15.5,"p90":21.2,"p90_p10_spread":20.4,"cv_pct":92.71,"gini_coeff":0.3693,"negative_n":2,"negative_pct":5.71,"le_zero_n":4,"lt_10_n":23,"lt_25pct_n":25,"lt_25pct_pct":71.43,"ge_33pct_n":5,"ge_33pct_pct":14.29,"ge_50pct_n":0,"ge_50pct_pct":0.0,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":40.29,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":2,"0-10%":14,"10-25%":9,"25-33%":5,"33-50%":5,"50-75%":0,"75-100%":0},"health_index":46.4,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA5 CHE: High \u003c25% Tail (71.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":37.14,"anchor_pct":27.14,"subject_share_of_total_pct":32.32,"weak_link_drag_score":4.92,"pcm_balance_index":0.8071,"section_rank":6,"gap_to_top_marks":8.51,"gap_to_top_pct":14.18},"MAT":{"N_present":35,"N_enrolled":35,"attendance_pct":100.0,"max_marks":60.0,"mean":10.74,"mean_pct":17.9,"median":10.0,"median_pct":16.67,"q1":5.5,"q3":16.5,"iqr":11.0,"sd":6.81,"sd_pct":11.35,"sem":1.151,"ci95_low":8.4,"ci95_high":13.08,"ci95_low_pct":14.01,"ci95_high_pct":21.8,"min_score":0.0,"max_score":26.0,"skewness":0.446,"excess_kurtosis":-0.684,"p10":3.4,"p25":5.5,"p50":10.0,"p75":16.5,"p90":20.0,"p90_p10_spread":16.6,"cv_pct":63.39,"gini_coeff":0.3541,"negative_n":0,"negative_pct":0.0,"le_zero_n":2,"lt_10_n":17,"lt_25pct_n":24,"lt_25pct_pct":68.57,"ge_33pct_n":5,"ge_33pct_pct":14.29,"ge_50pct_n":0,"ge_50pct_pct":0.0,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":36.0,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":9,"10-25%":15,"25-33%":6,"33-50%":5,"50-75%":0,"75-100%":0},"health_index":49.4,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA5 MAT: High \u003c25% Tail (68.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":25.71,"anchor_pct":42.86,"subject_share_of_total_pct":40.65,"weak_link_drag_score":2.32,"pcm_balance_index":0.8071,"section_rank":6,"gap_to_top_marks":7.1,"gap_to_top_pct":11.83},"TOT":{"N_present":35,"N_enrolled":35,"attendance_pct":100.0,"max_marks":180.0,"mean":26.43,"mean_pct":14.68,"median":29.0,"median_pct":16.11,"q1":16.5,"q3":32.0,"iqr":15.5,"sd":10.33,"sd_pct":5.74,"sem":1.746,"ci95_low":22.88,"ci95_high":29.98,"ci95_low_pct":12.71,"ci95_high_pct":16.65,"min_score":11.0,"max_score":47.0,"skewness":-0.009,"excess_kurtosis":-0.89,"p10":12.4,"p25":16.5,"p50":29.0,"p75":32.0,"p90":37.6,"p90_p10_spread":25.2,"cv_pct":39.08,"gini_coeff":0.2172,"negative_n":0,"negative_pct":0.0,"le_zero_n":0,"lt_10_n":0,"lt_25pct_n":34,"lt_25pct_pct":97.14,"ge_33pct_n":0,"ge_33pct_pct":0.0,"ge_50pct_n":0,"ge_50pct_pct":0.0,"ge_75pct_n":0,"ge_75pct_pct":0.0,"tail_risk_index":48.57,"delta_vs_est_avg":null,"hist_bins":{"\u003c0%":0,"0-10%":10,"10-25%":24,"25-33%":1,"33-50%":0,"50-75%":0,"75-100%":0},"health_index":44.1,"triage_tier":"P0_CRITICAL","playbook_triggers":[{"priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA5 TOT: High \u003c25% Tail (97.1%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."}],"bottleneck_pct":null,"anchor_pct":null,"subject_share_of_total_pct":null,"weak_link_drag_score":null,"pcm_balance_index":0.8071,"section_rank":6,"gap_to_top_marks":24.08,"gap_to_top_pct":13.38}}},"synergy":{"n":314,"subject_share_of_total_pct":{"PHY":29.32,"CHE":35.28,"MAT":35.4},"pearson_r_matrix":{"PHY":{"PHY":1.0,"CHE":0.1068,"MAT":0.279,"TOT":0.6926},"CHE":{"PHY":0.1068,"CHE":1.0,"MAT":0.1159,"TOT":0.6122},"MAT":{"PHY":0.279,"CHE":0.1159,"MAT":1.0,"TOT":0.696},"TOT":{"PHY":0.6926,"CHE":0.6122,"MAT":0.696,"TOT":1.0}},"spearman_rho_matrix":{"PHY":{"PHY":1.0,"CHE":0.1066,"MAT":0.2615,"TOT":0.6677},"CHE":{"PHY":0.1066,"CHE":1.0,"MAT":0.12,"TOT":0.6139},"MAT":{"PHY":0.2615,"CHE":0.12,"MAT":1.0,"TOT":0.6571},"TOT":{"PHY":0.6677,"CHE":0.6139,"MAT":0.6571,"TOT":1.0}},"bottleneck_pct":{"PHY":41.51,"CHE":30.36,"MAT":28.13},"anchor_pct":{"PHY":23.83,"CHE":39.12,"MAT":37.05},"weak_link_drag_score":{"PHY":5.91,"CHE":4.06,"MAT":3.52},"pcm_balance_index":0.8006},"stratification":{"PHY":{"anova":{"F":13.3019,"p":9.546980164943999e-12,"eta2":0.1776},"kruskal_wallis":{"H":61.8911,"p":4.939232458449042e-12,"eps2":0.1847},"top_section":"JA1","top_mean_pct":29.04,"bottom_section":"JA4","bottom_mean_pct":10.14,"top_bottom_gap_marks":11.33,"top_bottom_gap_pct":18.9},"CHE":{"anova":{"F":6.5214,"p":8.776950783830692e-06,"eta2":0.0957},"kruskal_wallis":{"H":32.9716,"p":3.812658557646555e-06,"eps2":0.0908},"top_section":"JA2","top_mean_pct":28.42,"bottom_section":"JA5","bottom_mean_pct":14.24,"top_bottom_gap_marks":8.51,"top_bottom_gap_pct":14.18},"MAT":{"anova":{"F":4.6862,"p":0.0003865867914604638,"eta2":0.0707},"kruskal_wallis":{"H":23.1339,"p":0.00031823997361224334,"eps2":0.0589},"top_section":"JA2","top_mean_pct":29.73,"bottom_section":"JA5","bottom_mean_pct":17.9,"top_bottom_gap_marks":7.1,"top_bottom_gap_pct":11.83},"TOT":{"anova":{"F":17.6921,"p":2.0620143273908514e-15,"eta2":0.2231},"kruskal_wallis":{"H":72.2961,"p":3.407900584127087e-14,"eps2":0.2185},"top_section":"JA1","top_mean_pct":28.06,"bottom_section":"JA5","bottom_mean_pct":14.68,"top_bottom_gap_marks":24.08,"top_bottom_gap_pct":13.38}}}},"bkc_akc_diff":{"available":false,"reason":"Provisional BKC — awaiting AKC"}}},"parity":{"available":false,"reason":"Awaiting VV ingest from Performance Monitor","subjects":{}},"playbooks":[{"cohort":"MODEL_A","section":"JA0","subject":"PHY","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA0 PHY: High \u003c25% Tail (48.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA1","subject":"MAT","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA1 MAT: High \u003c25% Tail (47.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA2","subject":"PHY","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA2 PHY: High \u003c25% Tail (66.1%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA3","subject":"CHE","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA3 CHE: High \u003c25% Tail (64.3%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA3","subject":"MAT","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA3 MAT: High \u003c25% Tail (66.1%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA3","subject":"PHY","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA3 PHY: High \u003c25% Tail (64.3%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA4","subject":"CHE","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA4 CHE: High \u003c25% Tail (67.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA4","subject":"MAT","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA4 MAT: High \u003c25% Tail (73.9%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA4","subject":"PHY","stage":"BKC","priority":"P0","code":"NEGATIVE_BLEED_DRILL","title":"JA4 PHY: Negative-Marking Bleed (13.0%)","action":"Run 15-min attempt-selection \u0026 option-elimination drill; enforce zero blind guessing on low-confidence items."},{"cohort":"MODEL_A","section":"JA4","subject":"PHY","stage":"BKC","priority":"P0","code":"BOTTLENECK_REMEDIATION","title":"JA4 PHY: Primary Bottleneck (66.3% students lowest)","action":"Schedule focused 45-min PHY conceptual clinic targeting foundational traps before next WTA."},{"cohort":"MODEL_A","section":"JA4","subject":"PHY","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA4 PHY: High \u003c25% Tail (89.1%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA5","subject":"CHE","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA5 CHE: High \u003c25% Tail (71.4%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA5","subject":"MAT","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA5 MAT: High \u003c25% Tail (68.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA5","subject":"PHY","stage":"BKC","priority":"P0","code":"TAIL_RISK_RESCUE","title":"JA5 PHY: High \u003c25% Tail (82.9%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA0","subject":"CHE","stage":"BKC","priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA0 CHE: High \u003c25% Tail (40.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA0","subject":"MAT","stage":"BKC","priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA0 MAT: High \u003c25% Tail (40.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA1","subject":"CHE","stage":"BKC","priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA1 CHE: High \u003c25% Tail (38.6%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA2","subject":"CHE","stage":"BKC","priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA2 CHE: High \u003c25% Tail (39.3%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA2","subject":"MAT","stage":"BKC","priority":"P1","code":"TAIL_RISK_RESCUE","title":"JA2 MAT: High \u003c25% Tail (42.9%)","action":"Deploy scaffolded 2-tier worksheet (NCERT/core mastery first, then JEE-Main speed drills)."},{"cohort":"MODEL_A","section":"JA2","subject":"PHY","stage":"BKC","priority":"P1","code":"BOTTLENECK_REMEDIATION","title":"JA2 PHY: Primary Bottleneck (42.0% students lowest)","action":"Schedule focused 45-min PHY conceptual clinic targeting foundational traps before next WTA."},{"cohort":"MODEL_A","section":"JA1","subject":"PHY","stage":"BKC","priority":"P2","code":"RANK_BOOSTER_STREAK","title":"JA1 PHY: Healthy Cohort (Health 60.0)","action":"Maintain tempo; push 50-75% band into \u003e=75% mastery via timed multi-concept JEE Advanced sets."}]}</script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById("result-os-data").textContent);
+  const cohortsAvail = DATA.meta.cohorts_present || [];
+  const state = {
+    cohort: cohortsAvail[0] || "MODEL_A",
+    subject: "TOT",
+    stage: (DATA.cohorts[cohortsAvail[0]] && DATA.cohorts[cohortsAvail[0]].active_stage) || "BKC",
+    section: "ALL",
+    search: ""
+  };
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  const fmt = (v, d=1, suf="") => (v === null || v === undefined || Number.isNaN(Number(v))) ? "—" : Number(v).toFixed(d) + suf;
+  const tierColor = t => t==="P0_CRITICAL"?"#ff6b85":t==="P1_WATCH"?"#ffc43d":t==="P2_OPTIMIZE"?"#22d3ee":"#34d399";
+  const tierBg = t => t==="P0_CRITICAL"?"#3b0d17":t==="P1_WATCH"?"#332200":t==="P2_OPTIMIZE"?"#082936":"#062f26";
+
+  function getStageObj(){
+    const c = DATA.cohorts[state.cohort];
+    if(!c) return null;
+    if(c.stages[state.stage]) return c.stages[state.stage];
+    return c.stages[c.active_stage] || Object.values(c.stages)[0] || null;
+  }
+
+  function getActiveMetrics(st){
+    if(!st) return null;
+    if(state.section === "ALL") return st.cohort_subjects[state.subject];
+    return (st.section_subjects[state.section] || {})[state.subject] || st.cohort_subjects[state.subject];
+  }
+
+  function renderControls(){
+    document.getElementById("hdrTest").textContent = `${DATA.meta.test_label} | ${DATA.meta.exam_date}`;
+    const st = getStageObj();
+    const stCode = st ? st.stage_code : state.stage;
+    const stBadge = document.getElementById("hdrStage");
+    stBadge.textContent = stCode === "AKC" ? "AKC FINAL" : "BKC PROVISIONAL";
+    stBadge.className = "badge " + (stCode === "AKC" ? "badge-akc" : "badge-bkc");
+
+    // Cohort pills
+    const cp = document.getElementById("cohortPills");
+    cp.innerHTML = "";
+    ["MODEL_A","VV"].forEach(c => {
+      const b = document.createElement("button");
+      b.className = "pill" + (state.cohort===c?" active":"");
+      const avail = !!DATA.cohorts[c];
+      b.textContent = (c==="MODEL_A"?"MODEL-A":"VV") + (avail?"":" (Wait)");
+      b.onclick = () => {
+        if(!avail){ state.cohort = c; state.section = "ALL"; renderAll(); return; }
+        state.cohort = c;
+        state.stage = DATA.cohorts[c].active_stage;
+        state.section = "ALL";
+        renderAll();
+      };
+      cp.appendChild(b);
+    });
+
+    // Subject pills
+    const sp = document.getElementById("subjectPills");
+    sp.innerHTML = "";
+    [["TOT","Total"],["PHY","Physics"],["CHE","Chemistry"],["MAT","Maths"]].forEach(([k,lbl]) => {
+      const b = document.createElement("button");
+      b.className = "pill" + (state.subject===k?" active":"");
+      b.textContent = lbl;
+      b.onclick = () => { state.subject = k; renderAll(); };
+      sp.appendChild(b);
+    });
+
+    // Stage pills
+    const stp = document.getElementById("stagePills");
+    stp.innerHTML = "";
+    [["AKC","AKC Final"],["BKC","BKC Prov"]].forEach(([k,lbl]) => {
+      const b = document.createElement("button");
+      b.className = "pill" + (state.stage===k?" active":"");
+      b.textContent = lbl;
+      b.onclick = () => { state.stage = k; renderAll(); };
+      stp.appendChild(b);
+    });
+
+    // Section select
+    const sel = document.getElementById("sectionSelect");
+    const secs = st ? st.sections : [];
+    sel.innerHTML = `<option value="ALL">All Sections (${secs.length})</option>` + secs.map(s => `<option value="${esc(s)}"${state.section===s?" selected":""}>${esc(s)}</option>`).join("");
+    sel.onchange = e => { state.section = e.target.value; renderAll(); };
+  }
+
+  function renderL1(st){
+    const kpiEl = document.getElementById("l1Kpis");
+    const gEl = document.getElementById("l1Gauge");
+    if(!st){
+      kpiEl.innerHTML = `<div class="empty-state"><strong>Awaiting ${esc(state.cohort)} ingest from Performance Monitor</strong>No ${esc(state.cohort)} rows ingested for ${esc(DATA.meta.test_label)} yet.</div>`;
+      gEl.innerHTML = "";
+      return;
+    }
+    const m = getActiveMetrics(st);
+    const cards = [
+      ["Mean %", fmt(m.mean_pct,1,"%"), `Mean ${fmt(m.mean,2)} / ${m.max_marks} | 95% CI [${fmt(m.ci95_low_pct,1)}%, ${fmt(m.ci95_high_pct,1)}%]`],
+      ["Median %", fmt(m.median_pct,1,"%"), `Median ${fmt(m.median,1)} | IQR ${fmt(m.iqr,1)} (Q1 ${fmt(m.q1,1)} – Q3 ${fmt(m.q3,1)})`],
+      ["Students (N)", `${m.N_present}`, `Attendance ${fmt(m.attendance_pct,1,"%")} | Min ${fmt(m.min_score,0)} / Max ${fmt(m.max_score,0)}`],
+      ["Spread (SD)", fmt(m.sd,2), `SD% ${fmt(m.sd_pct,1,"%")} | CV ${fmt(m.cv_pct,1,"%")} | Gini ${fmt(m.gini_coeff,3)}`],
+      ["Tail Risk (<25%)", fmt(m.lt_25pct_pct,1,"%"), `${m.lt_25pct_n} students <25% | ${m.negative_n} negative (${fmt(m.negative_pct,1,"%")})`],
+      ["Mastery (>=50%)", fmt(m.ge_50pct_pct,1,"%"), `${m.ge_50pct_n} >=50% | ${m.ge_75pct_n} >=75% (${fmt(m.ge_75pct_pct,1,"%")})`]
+    ];
+    kpiEl.innerHTML = cards.map(([l,v,s]) => `<div class="kpi"><div class="kpi-lbl">${esc(l)}</div><div class="kpi-val mono">${esc(v)}</div><div class="kpi-sub">${esc(s)}</div></div>`).join("");
+
+    // SVG Radial Health Gauge
+    const h = Number(m.health_index || 0);
+    const col = tierColor(m.triage_tier);
+    const arcLen = 220;
+    const dash = (Math.max(0, Math.min(100, h)) / 100) * arcLen;
+    gEl.innerHTML = `
+      <div class="kpi" style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="kpi-lbl" style="margin-bottom:6px">Composite Health Index</div>
+        <svg viewBox="0 0 180 115" width="180" height="115" role="img" aria-label="Health Gauge">
+          <path d="M 20 95 A 70 70 0 0 1 160 95" fill="none" stroke="#1f2937" stroke-width="14" stroke-linecap="round"/>
+          <path d="M 20 95 A 70 70 0 0 1 160 95" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${arcLen}"/>
+          <text x="90" y="76" text-anchor="middle" fill="#f5f5f7" font-size="26" font-weight="800" class="mono">${fmt(h,1)}</text>
+          <text x="90" y="96" text-anchor="middle" fill="${col}" font-size="11" font-weight="700">${esc(m.triage_tier)}</text>
+        </svg>
+        <div class="kpi-sub" style="text-align:center">Scope: <strong>${esc(state.cohort)} / ${esc(state.section)} / ${esc(state.subject)}</strong></div>
+      </div>`;
+  }
+
+  function renderL2(st){
+    const hmEl = document.getElementById("l2Heatmap");
+    const stEl = document.getElementById("l2Strat");
+    if(!st){ hmEl.innerHTML = `<div class="empty-state"><strong>No section data for ${esc(state.cohort)}</strong></div>`; stEl.innerHTML=""; return; }
+    const q = state.search.trim().toLowerCase();
+    const secs = st.sections.filter(s => !q || s.toLowerCase().includes(q) || state.subject.toLowerCase().includes(q));
+    const subs = ["PHY","CHE","MAT","TOT"];
+    const cellW = 135, cellH = 44, leftW = 90, topH = 34;
+    const W = leftW + subs.length * cellW + 16, H = topH + secs.length * cellH + 12;
+    let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+    subs.forEach((su, j) => {
+      svg += `<text x="${leftW + j*cellW + cellW/2}" y="22" text-anchor="middle" fill="${su===state.subject?'#38bdf8':'#a1a1b5'}" font-size="12" font-weight="700">${su}</text>`;
+    });
+    secs.forEach((sec, i) => {
+      const y = topH + i * cellH;
+      svg += `<text x="14" y="${y + 26}" fill="${sec===state.section?'#38bdf8':'#f5f5f7'}" font-size="13" font-weight="700">${esc(sec)}</text>`;
+      subs.forEach((su, j) => {
+        const m = st.section_subjects[sec][su];
+        const x = leftW + j * cellW;
+        const active = (sec === state.section && su === state.subject);
+        const bg = tierBg(m.triage_tier);
+        const fg = tierColor(m.triage_tier);
+        svg += `<g class="hm-cell" data-sec="${esc(sec)}" data-sub="${su}">
+          <rect x="${x+3}" y="${y+3}" width="${cellW-6}" height="${cellH-6}" rx="7" fill="${bg}" stroke="${active?'#38bdf8':'#24242f'}" stroke-width="${active?2:1}"/>
+          <text x="${x+cellW/2}" y="${y+21}" text-anchor="middle" fill="${fg}" font-size="13" font-weight="800" class="mono">${fmt(m.mean_pct,1,"%")}</text>
+          <text x="${x+cellW/2}" y="${y+35}" text-anchor="middle" fill="#a1a1b5" font-size="10" class="mono">N=${m.N_present} | #${m.section_rank||'-'}</text>
+        </g>`;
+      });
+    });
+    svg += `</svg>`;
+    hmEl.innerHTML = svg;
+    hmEl.querySelectorAll(".hm-cell").forEach(g => {
+      g.onclick = () => {
+        state.section = g.getAttribute("data-sec");
+        state.subject = g.getAttribute("data-sub");
+        renderAll();
+      };
+    });
+
+    const strat = st.stratification[state.subject] || {};
+    const an = strat.anova || {}, kw = strat.kruskal_wallis || {};
+    stEl.innerHTML = `<div class="kpi-grid">
+      <div class="kpi"><div class="kpi-lbl">Top vs Bottom Section</div><div class="kpi-val mono" style="font-size:18px">${esc(strat.top_section||"—")} vs ${esc(strat.bottom_section||"—")}</div><div class="kpi-sub">Gap: ${fmt(strat.top_bottom_gap_pct,1," pp")} (${fmt(strat.top_bottom_gap_marks,2," mks")})</div></div>
+      <div class="kpi"><div class="kpi-lbl">One-Way ANOVA</div><div class="kpi-val mono" style="font-size:18px">F = ${fmt(an.F,2)}</div><div class="kpi-sub">p = ${an.p!==null&&an.p!==undefined?(an.p<0.0001?"<0.0001":Number(an.p).toFixed(4)):"—"} | &eta;&sup2; = ${fmt(an.eta2,3)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Kruskal-Wallis</div><div class="kpi-val mono" style="font-size:18px">H = ${fmt(kw.H,2)}</div><div class="kpi-sub">p = ${kw.p!==null&&kw.p!==undefined?(kw.p<0.0001?"<0.0001":Number(kw.p).toFixed(4)):"—"} | &epsilon;&sup2; = ${fmt(kw.eps2,3)}</div></div>
+    </div>`;
+  }
+
+  function renderL3(st){
+    const hEl = document.getElementById("l3HistSvg");
+    const bEl = document.getElementById("l3BoxSvg");
+    const tEl = document.getElementById("l3MetricsTbl");
+    if(!st){ hEl.innerHTML=""; bEl.innerHTML=""; tEl.innerHTML=""; return; }
+    const m = getActiveMetrics(st);
+    const bins = m.hist_bins || {};
+    const keys = ["<0%","0-10%","10-25%","25-33%","33-50%","50-75%","75-100%"];
+    const vals = keys.map(k => bins[k] || 0);
+    const mx = Math.max(1, ...vals);
+    const W = 540, H = 220, padL = 36, padB = 38, padT = 26, cw = (W - padL - 16) / keys.length;
+    const cols = ["#ff4d6d","#fb7185","#ffb703","#facc15","#38bdf8","#22d3ee","#34d399"];
+    let hsvg = `<svg class="chart" viewBox="0 0 ${W} ${H}"><text x="14" y="18" fill="#a1a1b5" font-size="11" font-weight="700">7-Band Score Histogram (${esc(state.section)} — ${state.subject})</text>`;
+    keys.forEach((k, i) => {
+      const v = vals[i], bh = (v / mx) * (H - padT - padB);
+      const x = padL + i * cw + 6, y = H - padB - bh;
+      hsvg += `<rect x="${x}" y="${y}" width="${cw-12}" height="${bh}" rx="4" fill="${cols[i]}"/>
+        <text x="${x+(cw-12)/2}" y="${y-5}" text-anchor="middle" fill="#f5f5f7" font-size="11" class="mono">${v}</text>
+        <text x="${x+(cw-12)/2}" y="${H-16}" text-anchor="middle" fill="#a1a1b5" font-size="10">${k}</text>`;
+    });
+    hsvg += `</svg>`;
+    hEl.innerHTML = hsvg;
+
+    // Multi-Section Boxplot Comparison
+    const secs = st.sections;
+    const bW = 540, bH = 220, rowH = Math.min(28, (bH - 42) / Math.max(1, secs.length));
+    const maxM = m.max_marks || 100;
+    const minM = Math.min(0, ...secs.map(s => st.section_subjects[s][state.subject].min_score || 0));
+    const sx = val => 62 + ((val - minM) / Math.max(1, maxM - minM)) * (bW - 84);
+    let bsvg = `<svg class="chart" viewBox="0 0 ${bW} ${bH}"><text x="14" y="18" fill="#a1a1b5" font-size="11" font-weight="700">Section Quartile Box-Plots (Min / Q1 / Med / Q3 / Max)</text>`;
+    [0, 0.25*maxM, 0.5*maxM, 0.75*maxM].forEach((thr, idx) => {
+      const tx = sx(thr);
+      const lc = ["#ff4d6d","#ffb703","#22d3ee","#34d399"][idx];
+      const lb = ["0","25%","50%","75%"][idx];
+      bsvg += `<line x1="${tx}" y1="28" x2="${tx}" y2="${bH-22}" stroke="${lc}" stroke-dasharray="3,3" opacity=".55"/>
+        <text x="${tx}" y="${bH-8}" text-anchor="middle" fill="${lc}" font-size="9.5">${lb}</text>`;
+    });
+    secs.forEach((sec, i) => {
+      const sm = st.section_subjects[sec][state.subject];
+      const cy = 38 + i * rowH + rowH/2;
+      const col = tierColor(sm.triage_tier);
+      bsvg += `<text x="12" y="${cy+4}" fill="${sec===state.section?'#38bdf8':'#f5f5f7'}" font-size="11" font-weight="700">${esc(sec)}</text>
+        <line x1="${sx(sm.min_score)}" y1="${cy}" x2="${sx(sm.max_score)}" y2="${cy}" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="${sx(sm.q1)}" y="${cy-6}" width="${Math.max(2, sx(sm.q3)-sx(sm.q1))}" height="12" rx="3" fill="${col}" opacity=".75"/>
+        <line x1="${sx(sm.median)}" y1="${cy-7}" x2="${sx(sm.median)}" y2="${cy+7}" stroke="#ffffff" stroke-width="2"/>`;
+    });
+    bsvg += `</svg>`;
+    bEl.innerHTML = bsvg;
+
+    // Complete 40+ Metrics Table across all sections
+    const rowsHtml = [["COHORT", st.cohort_subjects[state.subject]], ...st.sections.map(s => [s, st.section_subjects[s][state.subject]])]
+      .map(([lbl, d]) => `<tr>
+        <td><strong>${esc(lbl)}</strong></td>
+        <td class="mono">${d.N_present}</td>
+        <td class="mono">${fmt(d.mean,2)}</td>
+        <td class="mono">${fmt(d.mean_pct,1,"%")}</td>
+        <td class="mono">${fmt(d.median,1)}</td>
+        <td class="mono">${fmt(d.sd,2)}</td>
+        <td class="mono">${fmt(d.p10,1)} / ${fmt(d.p90,1)}</td>
+        <td class="mono">${fmt(d.skewness,2)}</td>
+        <td class="mono">${fmt(d.excess_kurtosis,2)}</td>
+        <td class="mono">${fmt(d.gini_coeff,3)}</td>
+        <td class="mono">${d.negative_n} (${fmt(d.negative_pct,1,"%")})</td>
+        <td class="mono">${fmt(d.lt_25pct_pct,1,"%")}</td>
+        <td class="mono">${fmt(d.ge_50pct_pct,1,"%")}</td>
+        <td class="mono">${fmt(d.tail_risk_index,1)}</td>
+        <td><span class="tier-${esc(d.triage_tier)}">${esc(d.triage_tier)}</span></td>
+      </tr>`).join("");
+    tEl.innerHTML = `<table><thead><tr>
+      <th>Section</th><th>N</th><th>Mean</th><th>Mean%</th><th>Med</th><th>SD</th><th>P10/P90</th><th>Skew</th><th>Kurt</th><th>Gini</th><th>Neg</th><th>&lt;25%</th><th>&ge;50%</th><th>TailIdx</th><th>Triage</th>
+    </tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  }
+
+  function renderL4(st){
+    const cEl = document.getElementById("l4CorrSvg");
+    const bEl = document.getElementById("l4BtlSvg");
+    if(!st || !st.synergy || !st.synergy.n){ cEl.innerHTML=""; bEl.innerHTML=""; return; }
+    const syn = st.synergy;
+    const subs = ["PHY","CHE","MAT","TOT"];
+    const cs = 66, ox = 56, oy = 38;
+    let csvg = `<svg class="chart" viewBox="0 0 ${ox+4*cs+16} ${oy+4*cs+24}"><text x="14" y="18" fill="#a1a1b5" font-size="11" font-weight="700">Pearson r Correlation Matrix (PCM Balance: ${fmt(syn.pcm_balance_index,3)})</text>`;
+    subs.forEach((s, i) => {
+      csvg += `<text x="${ox+i*cs+cs/2}" y="${oy-6}" text-anchor="middle" fill="#a1a1b5" font-size="11" font-weight="700">${s}</text>
+               <text x="${ox-10}" y="${oy+i*cs+cs/2+4}" text-anchor="end" fill="#a1a1b5" font-size="11" font-weight="700">${s}</text>`;
+      subs.forEach((s2, j) => {
+        const r = (syn.pearson_r_matrix[s]||{})[s2];
+        const alpha = r===null||r===undefined ? 0.1 : Math.min(0.85, Math.abs(r)*0.75 + 0.1);
+        const fill = (r||0) >= 0 ? `rgba(52,211,153,${alpha.toFixed(2)})` : `rgba(255,107,133,${alpha.toFixed(2)})`;
+        csvg += `<rect x="${ox+j*cs+2}" y="${oy+i*cs+2}" width="${cs-4}" height="${cs-4}" rx="6" fill="${fill}" stroke="#1c1c27"/>
+                 <text x="${ox+j*cs+cs/2}" y="${oy+i*cs+cs/2+4}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" class="mono">${fmt(r,2)}</text>`;
+      });
+    });
+    csvg += `</svg>`;
+    cEl.innerHTML = csvg;
+
+    // Bottleneck vs Anchor Stacked Bar
+    const core = ["PHY","CHE","MAT"];
+    const W = 420, H = 220;
+    let bsvg = `<svg class="chart" viewBox="0 0 ${W} ${H}"><text x="14" y="18" fill="#a1a1b5" font-size="11" font-weight="700">Bottleneck % (Lowest) vs Anchor % (Highest) per Student</text>`;
+    core.forEach((s, i) => {
+      const btl = syn.bottleneck_pct[s] || 0;
+      const anc = syn.anchor_pct[s] || 0;
+      const mid = Math.max(0, 100 - btl - anc);
+      const y = 46 + i * 52, bx = 64, bw = 320;
+      const w1 = bw * btl / 100, w2 = bw * mid / 100, w3 = bw * anc / 100;
+      bsvg += `<text x="14" y="${y+18}" fill="#f5f5f7" font-size="12" font-weight="700">${s}</text>
+        <rect x="${bx}" y="${y}" width="${w1}" height="24" fill="#ff6b85"/>
+        <rect x="${bx+w1}" y="${y}" width="${w2}" height="24" fill="#334155"/>
+        <rect x="${bx+w1+w2}" y="${y}" width="${w3}" height="24" fill="#34d399"/>
+        <text x="${bx}" y="${y+38}" fill="#ff6b85" font-size="10" class="mono">Bottleneck ${fmt(btl,1,"%")} (Drag ${fmt(syn.weak_link_drag_score[s],1)}pp)</text>
+        <text x="${bx+bw}" y="${y+38}" text-anchor="end" fill="#34d399" font-size="10" class="mono">Anchor ${fmt(anc,1,"%")}</text>`;
+    });
+    bsvg += `</svg>`;
+    bEl.innerHTML = bsvg;
+  }
+
+  function renderL5(){
+    const el = document.getElementById("body-L5");
+    if(!DATA.parity || !DATA.parity.available){
+      el.innerHTML = `<div class="empty-state"><strong>Awaiting VV ingest from Performance Monitor</strong>VV batch results are accepted exclusively from <code>Performance Monitor</code>. As soon as a VV file arrives, this panel renders Model-A vs VV dumbbell parity charts, Welch's t-test, and Cohen's d automatically.</div>`;
+      return;
+    }
+    const rows = ["PHY","CHE","MAT","TOT"].map(s => {
+      const p = DATA.parity.subjects[s];
+      return `<tr><td><strong>${s}</strong></td><td class="mono">${p.model_a_n}</td><td class="mono">${fmt(p.model_a_mean_pct,1,"%")}</td><td class="mono">${p.vv_n}</td><td class="mono">${fmt(p.vv_mean_pct,1,"%")}</td><td class="mono">${fmt(p.gap_marks,2)}</td><td class="mono">${fmt(p.welch_t,2)}</td><td class="mono">${p.welch_p!==null?Number(p.welch_p).toFixed(4):"—"}</td><td class="mono">${fmt(p.cohens_d,3)}</td></tr>`;
+    }).join("");
+    el.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Subject</th><th>Model-A N</th><th>Model-A Mean%</th><th>VV N</th><th>VV Mean%</th><th>Gap (Mks)</th><th>Welch t</th><th>p-value</th><th>Cohen's d</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function renderL6(){
+    const el = document.getElementById("body-L6");
+    const c = DATA.cohorts[state.cohort];
+    const diff = c && c.bkc_akc_diff;
+    if(!diff || !diff.available){
+      el.innerHTML = `<div class="empty-state"><strong>Provisional BKC — awaiting AKC</strong>Currently displaying BKC provisional analytics. When the AKC final workbook arrives, paired HMAC-SHA256 shift forensics (Gained/Lost/Unchanged, Net &Delta;, Rank Churn &rho;, and +4/+5 Key-Shift Anomaly alerts) will populate automatically.</div>`;
+      return;
+    }
+    const rows = ["PHY","CHE","MAT","TOT"].map(s => {
+      const d = diff.subjects[s] || {};
+      return `<tr><td><strong>${s}</strong></td><td class="mono">${d.paired_n||0}</td><td class="mono" style="color:#34d399">+${d.gained_n||0}</td><td class="mono" style="color:#ff6b85">-${d.lost_n||0}</td><td class="mono">${d.unchanged_n||0}</td><td class="mono">${fmt(d.shifter_pct,1,"%")}</td><td class="mono">${fmt(d.cohort_net_delta,2)}</td><td class="mono">${fmt(d.rank_churn_spearman_rho,4)}</td><td>${esc(d.stability_flag||"—")}</td><td><strong>${esc(d.anomaly_signature||"NONE")}</strong></td></tr>`;
+    }).join("");
+    el.innerHTML = `<div class="kpi-sub" style="margin-bottom:8px">Paired: <strong>${diff.paired_n}</strong> | Added in AKC: <strong>${diff.added_in_akc_n}</strong> | Dropped in AKC: <strong>${diff.dropped_in_akc_n}</strong></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Subject</th><th>Paired N</th><th>Gained</th><th>Lost</th><th>Same</th><th>Shifter%</th><th>Net &Delta;</th><th>Rank &rho;</th><th>Stability</th><th>Anomaly</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function renderL7(){
+    const el = document.getElementById("body-L7");
+    const q = state.search.trim().toLowerCase();
+    const list = (DATA.playbooks || []).filter(p =>
+      p.cohort === state.cohort &&
+      (state.section === "ALL" || p.section === state.section) &&
+      (state.subject === "TOT" || p.subject === state.subject) &&
+      (!q || JSON.stringify(p).toLowerCase().includes(q))
+    );
+    if(!list.length){
+      el.innerHTML = `<div class="empty-state"><strong>No playbook alerts match the current filter</strong>Try switching Section to All or clearing the search box.</div>`;
+      return;
+    }
+    el.innerHTML = `<div class="pb-grid">` + list.map(p => `
+      <div class="pb-card ${esc(p.priority)}">
+        <div class="pb-meta"><span class="tier-${esc(p.priority)}">${esc(p.priority)}</span><span>${esc(p.cohort)} &bull; ${esc(p.section)} &bull; ${esc(p.subject)}</span></div>
+        <div class="pb-title">${esc(p.title)}</div>
+        <div class="pb-act">${esc(p.action)}</div>
+      </div>`).join("") + `</div>`;
+  }
+
+  function renderAll(){
+    renderControls();
+    const st = getStageObj();
+    renderL1(st);
+    renderL2(st);
+    renderL3(st);
+    renderL4(st);
+    renderL5();
+    renderL6();
+    renderL7();
+    document.getElementById("ftrMeta").textContent = `Test: ${DATA.meta.test_label} (${DATA.meta.exam_date}) | Generated: ${DATA.meta.generated_at_utc}`;
+  }
+
+  // Event bindings
+  document.querySelectorAll(".help-btn").forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      document.getElementById(btn.getAttribute("data-help")).classList.toggle("open");
+    };
+  });
+  document.querySelectorAll(".layer-hdr").forEach(hdr => {
+    hdr.onclick = () => {
+      const b = document.getElementById(hdr.getAttribute("data-toggle"));
+      b.style.display = b.style.display === "none" ? "" : "none";
+    };
+  });
+  let timer = null;
+  document.getElementById("searchBox").oninput = e => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { state.search = e.target.value; renderAll(); }, 120);
+  };
+  document.getElementById("btnReset").onclick = () => {
+    state.cohort = cohortsAvail[0] || "MODEL_A";
+    state.subject = "TOT";
+    state.section = "ALL";
+    state.search = "";
+    document.getElementById("searchBox").value = "";
+    renderAll();
+  };
+  document.getElementById("btnCsv").onclick = () => {
+    const st = getStageObj();
+    if(!st) return;
+    const lines = ["Cohort,Stage,Section,Subject,N,Mean,MeanPct,Median,SD,Skew,Kurt,Gini,NegPct,Lt25Pct,Ge50Pct,HealthIndex,Triage"];
+    st.sections.forEach(sec => {
+      ["PHY","CHE","MAT","TOT"].forEach(su => {
+        const d = st.section_subjects[sec][su];
+        lines.push([state.cohort,st.stage_code,sec,su,d.N_present,d.mean,d.mean_pct,d.median,d.sd,d.skewness??"",d.excess_kurtosis??"",d.gini_coeff??"",d.negative_pct,d.lt_25pct_pct,d.ge_50pct_pct,d.health_index,d.triage_tier].join(","));
+      });
+    });
+    const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${DATA.meta.test_label}_${state.cohort}_analytics.csv`;
+    a.click();
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
